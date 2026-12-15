@@ -1,0 +1,12 @@
+# Every Time Zones
+
+> Visual time zone converter at https://everytimezones.com
+
+Every Time Zones shows local times for major cities on one timeline. Drag the selected time to compare zones, including daylight saving changes. The site detects the visitor's time zone and can share a link to a selected moment.
+
+## Pages
+
+- https://everytimezones.com/ — timeline converter
+- https://everytimezones.com/meetings — suggested meeting times
+- https://everytimezones.com/people — people listed by time zone
+- https://everytimezones.com/help — usage help
