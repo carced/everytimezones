@@ -35,6 +35,9 @@ export const metadata: Metadata = {
     description: "Compare time zones visually and find a meeting time across cities.",
   },
   robots: { index: true, follow: true },
+  verification: {
+    google: "3JUo7iIZs9nhu0X2Ed7BlDxu27ppOTTJyMKzNJ4--48",
+  },
   icons: { icon: "/icon.svg" },
 };
 
