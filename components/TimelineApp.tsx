@@ -457,7 +457,7 @@ export function TimelineApp() {
               </button>
             ))}
           </div>
-          <div className="share-actions">
+          <div className="share-actions customize-actions">
             <button className="btn btn-primary btn-xs" type="button" onClick={() => {
               localStorage.removeItem(STORAGE_KEY);
               setZones(DEFAULT_ZONES);
