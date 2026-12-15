@@ -1,23 +1,22 @@
 import Script from "next/script";
 
+const GTM_ID = "GTM-KL2LFFW6";
+
 /**
- * Google Analytics 4 loader.
- * Analytics stays disabled until NEXT_PUBLIC_GA_MEASUREMENT_ID is set.
- * Do not hardcode a Measurement ID.
+ * Google Tag Manager loader for GTM-KL2LFFW6.
  */
 export function Analytics() {
-  const measurementId = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID?.trim();
-  if (!measurementId) return null;
-
   return (
     <>
-      <Script src={`https://www.googletagmanager.com/gtag/js?id=${measurementId}`} strategy="afterInteractive" />
-      <Script id="ga4" strategy="afterInteractive">
+      <Script id="gtm-data-layer" strategy="afterInteractive">
         {`window.dataLayer = window.dataLayer || [];
 function gtag(){dataLayer.push(arguments);}
-gtag('js', new Date());
-gtag('config', '${measurementId.replace(/'/g, "")}');`}
+gtag('js', new Date());`}
       </Script>
+      <Script
+        src={`https://www.googletagmanager.com/gtm.js?id=${GTM_ID}`}
+        strategy="afterInteractive"
+      />
     </>
   );
 }

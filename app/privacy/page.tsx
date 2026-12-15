@@ -16,7 +16,7 @@ export default function PrivacyPage() {
         <h2>Information you enter</h2>
         <p>Names, cities, and support messages stay in local storage unless you choose to email support. Clearing site data removes them.</p>
         <h2>Analytics</h2>
-        <p>Google Analytics is disabled unless a measurement ID is configured by the site operator. When enabled, it may collect standard usage information according to Google’s policies.</p>
+        <p>This site uses Google Tag Manager to measure visits and how the site is used. That may include standard usage information according to Google’s policies.</p>
         <h2>Contact</h2>
         <p>Questions can be sent to <a href="mailto:support@everytimezones.com">support@everytimezones.com</a>.</p>
       </main>

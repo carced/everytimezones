@@ -13,9 +13,7 @@ npm run dev
 
 ## Analytics
 
-Google Analytics 4 stays off until a Measurement ID is provided.
-
-Set `NEXT_PUBLIC_GA_MEASUREMENT_ID` in the Vercel project environment variables. Do not commit a tracking ID.
+Google Tag Manager is enabled with container `GTM-KL2LFFW6`.
 
 ## Deploy
 
