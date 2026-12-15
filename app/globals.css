@@ -328,8 +328,9 @@ a { color: inherit; }
   justify-content: space-between;
   align-items: center;
   gap: 0.25rem;
-  max-width: 12.5rem;
-  min-width: 7.5rem;
+  max-width: 13.5rem;
+  min-width: 8.5rem;
+  padding-bottom: 10px;
   padding-left: 16px;
 }
 
@@ -364,6 +365,8 @@ a { color: inherit; }
 }
 
 .current-now .time-line { background: #525; }
+.selected-now .time-line { top: 54px; }
+.selected-now .now-info { line-height: 1.15; }
 
 .share-pop, .calendar-pop, .customize-pop {
   position: absolute;
