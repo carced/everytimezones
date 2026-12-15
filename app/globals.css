@@ -328,7 +328,7 @@ a { color: inherit; }
   justify-content: space-between;
   align-items: center;
   gap: 0.25rem;
-  max-width: 9rem;
+  max-width: 12.5rem;
   min-width: 7.5rem;
   padding-left: 16px;
 }
@@ -390,7 +390,9 @@ a { color: inherit; }
   font: inherit;
 }
 
-.share-actions { display: flex; gap: 0.4rem; margin-top: 0.5rem; }
+.share-actions { display: flex; gap: 0.4rem; margin-top: 0.5rem; flex-wrap: wrap; }
+.share-actions a.btn { text-decoration: none; display: inline-flex; align-items: center; }
+.share-when { margin: 0 0 0.5rem; font-size: 0.85rem; }
 
 .calendar-pop { width: 260px; }
 .cal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.4rem; }

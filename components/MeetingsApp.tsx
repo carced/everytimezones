@@ -77,7 +77,7 @@ export function MeetingsApp() {
       {suggestions.map((item) => {
         const date = new Date(item.ms);
         const parts = zonedParts(date, "UTC");
-        const href = `/?t=${encodeShare(utcMidnight(parts.year, parts.month, parts.day), item.ms)}`;
+        const href = `/?t=${encodeURIComponent(encodeShare(utcMidnight(parts.year, parts.month, parts.day), item.ms))}`;
         return (
           <article className="suggest-row" key={item.ms}>
             <div>

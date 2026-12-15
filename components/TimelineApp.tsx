@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import {
   addCalendarDays,
   buildIcs,
@@ -10,6 +11,7 @@ import {
   encodeDateOnly,
   encodeShare,
   formatClock,
+  formatLongDate,
   formatOffset,
   getOffsetMinutes,
   localDateKey,
@@ -53,7 +55,28 @@ function loadZones(): ZoneDef[] | null {
   }
 }
 
-export function TimelineApp() {
+function shareHref(refUtcMidnight: number, selectedMs: number): string {
+  return `/?t=${encodeURIComponent(encodeShare(refUtcMidnight, selectedMs))}`;
+}
+
+function refDateForShare(decoded: { refYear: number; refMonth: number; refDay: number; selectedMs: number | null }) {
+  const ref = { year: decoded.refYear, month: decoded.refMonth, day: decoded.refDay };
+  if (decoded.selectedMs == null) return ref;
+  const midnight = utcMidnight(ref.year, ref.month, ref.day);
+  const initial = midnight - 86400000;
+  const end = initial + 4 * 86400000;
+  if (decoded.selectedMs >= initial && decoded.selectedMs <= end) return ref;
+  const selected = new Date(decoded.selectedMs);
+  return {
+    year: selected.getUTCFullYear(),
+    month: selected.getUTCMonth() + 1,
+    day: selected.getUTCDate(),
+  };
+}
+
+function Timeline() {
+  const searchParams = useSearchParams();
+  const searchKey = searchParams.toString();
   const contentRef = useRef<HTMLDivElement>(null);
   const [ready, setReady] = useState(false);
   const [mounted, setMounted] = useState(false);
@@ -90,8 +113,7 @@ export function TimelineApp() {
 
   const persistUrl = useCallback(
     (nextSelected: number, date = refDate) => {
-      const token = encodeShare(utcMidnight(date.year, date.month, date.day), nextSelected);
-      const url = `${window.location.pathname}?t=${token}`;
+      const url = shareHref(utcMidnight(date.year, date.month, date.day), nextSelected);
       window.history.replaceState(window.history.state, "", url);
     },
     [refDate],
@@ -118,14 +140,26 @@ export function TimelineApp() {
       (a, b) => getOffsetMinutes(new Date(), a.timeZone) - getOffsetMinutes(new Date(), b.timeZone),
     );
     setZones(nextZones);
+    setReady(true);
+    setMounted(true);
+  }, []);
 
+  useEffect(() => {
     const params = new URLSearchParams(window.location.search);
-    const token = params.get("t");
+    const raw = /(?:^|[?&])t=([^&]*)/.exec(window.location.search)?.[1];
+    let token = params.get("t");
+    if (raw) {
+      try {
+        token = decodeURIComponent(raw);
+      } catch {
+        token = raw;
+      }
+    }
     let applied = false;
     if (token) {
       const decoded = decodeShare(token);
       if (decoded) {
-        setRefDate({ year: decoded.refYear, month: decoded.refMonth, day: decoded.refDay });
+        setRefDate(refDateForShare(decoded));
         if (decoded.selectedMs != null) setSelectedMs(decoded.selectedMs);
         else {
           const midnight = utcMidnight(decoded.refYear, decoded.refMonth, decoded.refDay);
@@ -140,13 +174,11 @@ export function TimelineApp() {
     if (!applied && window.location.hash) {
       const legacy = decodeLegacyHash(window.location.hash);
       if (legacy) {
-        setRefDate({ year: legacy.refYear, month: legacy.refMonth, day: legacy.refDay });
+        setRefDate(refDateForShare(legacy));
         if (legacy.selectedMs != null) setSelectedMs(legacy.selectedMs);
       }
     }
-    setReady(true);
-    setMounted(true);
-  }, []);
+  }, [searchKey]);
 
   useEffect(() => {
     const measure = () => {
@@ -261,11 +293,11 @@ export function TimelineApp() {
   const shareUrl =
     typeof window === "undefined"
       ? ""
-      : `${window.location.origin}/?t=${encodeShare(refMidnight, selectedMs)}`;
+      : `${window.location.origin}${shareHref(refMidnight, selectedMs)}`;
 
   async function copyShare() {
     persistUrl(selectedMs);
-    const url = `${window.location.origin}/?t=${encodeShare(refMidnight, selectedMs)}`;
+    const url = `${window.location.origin}${shareHref(refMidnight, selectedMs)}`;
     try {
       await navigator.clipboard.writeText(url);
       setCopied(true);
@@ -293,7 +325,7 @@ export function TimelineApp() {
     let offset: string | undefined;
     if (existing?.includes(",")) offset = existing.split(",")[1];
     const token = offset ? `${encodeDateOnly(midnight)},${offset}` : encodeDateOnly(midnight);
-    window.location.assign(`/?t=${token}`);
+    window.location.assign(`/?t=${encodeURIComponent(token)}`);
   }
 
   function saveZones(next: ZoneDef[]) {
@@ -470,10 +502,14 @@ export function TimelineApp() {
       {shareOpen && (
         <div className="share-pop" role="dialog" aria-label="Share this event time" style={{ left: Math.max(8, shareAnchor.left), top: shareAnchor.top }}>
           <h2>Share this event time</h2>
+          <p className="share-when">
+            {formatLongDate(new Date(selectedMs), localZone)} · {formatClock(new Date(selectedMs), localZone)} your local time
+          </p>
           <label className="sr-only" htmlFor="share-url">Share link</label>
           <input id="share-url" readOnly value={shareUrl} onFocus={(event) => event.currentTarget.select()} />
           <div className="share-actions">
             <button className="btn btn-primary btn-xs" type="button" onClick={copyShare}>Copy link</button>
+            <a className="btn btn-primary btn-xs" href={shareUrl}>Open link</a>
             <button className="btn btn-primary btn-xs" type="button" onClick={() => setShareOpen(false)}>Close</button>
           </div>
           {copied && <p role="status">Copied to clipboard</p>}
@@ -529,6 +565,7 @@ export function TimelineApp() {
           <span className="drag2" />
           <span>
             <span>{formatClock(new Date(selectedMs), localZone)}</span>
+            <span className="now-info">{formatLongDate(new Date(selectedMs), localZone)}</span>
             <span className="now-info">your local time</span>
           </span>
           <button
@@ -603,5 +640,22 @@ export function TimelineApp() {
         </p>
       </section>
     </div>
+  );
+}
+
+export function TimelineApp() {
+  return (
+    <Suspense
+      fallback={
+        <div className="zones-wrapper">
+          <div className="zones-header">
+            <p className="zones-daterange"><span>Time zone timeline</span></p>
+          </div>
+          <div className="zones-content loading" aria-busy="true" />
+        </div>
+      }
+    >
+      <Timeline />
+    </Suspense>
   );
 }
