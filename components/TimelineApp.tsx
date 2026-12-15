@@ -11,6 +11,7 @@ import {
   encodeDateOnly,
   encodeShare,
   formatClock,
+  formatEventClock,
   formatLongDate,
   formatOffset,
   getOffsetMinutes,
@@ -23,6 +24,7 @@ import {
   zonedParts,
   zonedWallTimeToUtc,
   zoneAbbreviation,
+  zoneLongName,
 } from "@/lib/time";
 import { CITY_SEO_LIST, DEFAULT_ZONES, ZONE_CATALOG, type ZoneDef, zoneDetail } from "@/lib/zones";
 
@@ -87,6 +89,7 @@ function Timeline() {
   const [selectedMs, setSelectedMs] = useState(() => Date.now());
   const [nowMs, setNowMs] = useState(() => Date.now());
   const [shareOpen, setShareOpen] = useState(false);
+  const [eventNotice, setEventNotice] = useState<number | null>(null);
   const [shareAnchor, setShareAnchor] = useState({ left: 16, top: 48 });
   const [copied, setCopied] = useState(false);
   const [calendarOpen, setCalendarOpen] = useState(false);
@@ -156,12 +159,15 @@ function Timeline() {
       }
     }
     let applied = false;
+    let noticeMs: number | null = null;
     if (token) {
       const decoded = decodeShare(token);
       if (decoded) {
         setRefDate(refDateForShare(decoded));
-        if (decoded.selectedMs != null) setSelectedMs(decoded.selectedMs);
-        else {
+        if (decoded.selectedMs != null) {
+          setSelectedMs(decoded.selectedMs);
+          noticeMs = decoded.selectedMs;
+        } else {
           const midnight = utcMidnight(decoded.refYear, decoded.refMonth, decoded.refDay);
           const now = Date.now();
           const initial = midnight - 86400000;
@@ -175,10 +181,30 @@ function Timeline() {
       const legacy = decodeLegacyHash(window.location.hash);
       if (legacy) {
         setRefDate(refDateForShare(legacy));
-        if (legacy.selectedMs != null) setSelectedMs(legacy.selectedMs);
+        if (legacy.selectedMs != null) {
+          setSelectedMs(legacy.selectedMs);
+          noticeMs = legacy.selectedMs;
+        }
       }
     }
+    let skipNotice = false;
+    try {
+      skipNotice = sessionStorage.getItem("etz-skip-event-popup") === "1";
+      if (skipNotice) sessionStorage.removeItem("etz-skip-event-popup");
+    } catch {
+      skipNotice = false;
+    }
+    setEventNotice(skipNotice ? null : noticeMs);
   }, [searchKey]);
+
+  useEffect(() => {
+    if (eventNotice == null) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setEventNotice(null);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [eventNotice]);
 
   useEffect(() => {
     const measure = () => {
@@ -325,6 +351,11 @@ function Timeline() {
     let offset: string | undefined;
     if (existing?.includes(",")) offset = existing.split(",")[1];
     const token = offset ? `${encodeDateOnly(midnight)},${offset}` : encodeDateOnly(midnight);
+    try {
+      sessionStorage.setItem("etz-skip-event-popup", "1");
+    } catch {
+      // Date changes still work when session storage is unavailable.
+    }
     window.location.assign(`/?t=${encodeURIComponent(token)}`);
   }
 
@@ -384,6 +415,25 @@ function Timeline() {
 
   return (
     <div className="zones-wrapper">
+      {eventNotice != null && (
+        <div
+          className="event-begin-backdrop"
+          onClick={() => setEventNotice(null)}
+        >
+          <div
+            className="event-begin"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="event-begin-title"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <h2 id="event-begin-title">This event will begin</h2>
+            <p className="event-begin-time">{formatEventClock(new Date(eventNotice), localZone)}</p>
+            <p className="event-begin-date">{formatLongDate(new Date(eventNotice), localZone)}</p>
+            <p className="event-begin-zone">{zoneLongName(new Date(eventNotice), localZone)}</p>
+          </div>
+        </div>
+      )}
       <div className="zones-header">
         <button
           className="zones-daterange"

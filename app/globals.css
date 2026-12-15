@@ -368,6 +368,56 @@ a { color: inherit; }
 .selected-now .time-line { top: 54px; }
 .selected-now .now-info { line-height: 1.15; }
 
+.event-begin-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 10vh 12px 24px;
+}
+
+.event-begin {
+  width: min(500px, 100%);
+  background: #fff;
+  color: #212529;
+  border-radius: 0.3rem;
+  box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.5);
+  text-align: center;
+  padding: 1rem 1rem 1.35rem;
+}
+
+.event-begin h2 {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.event-begin-time {
+  margin: 2rem 0 0;
+  font-size: clamp(3.2rem, 12vw, 5rem);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+.event-begin-date {
+  margin: 0.15rem 0 0;
+  font-size: clamp(1.45rem, 4.5vw, 2rem);
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.event-begin-zone {
+  margin: 0.35rem 0 0;
+  font-size: 1rem;
+  font-weight: 500;
+  color: #6c757d;
+}
+
 .share-pop, .calendar-pop, .customize-pop {
   position: absolute;
   z-index: 30;

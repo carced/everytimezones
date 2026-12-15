@@ -130,6 +130,28 @@ export function formatClock(instant: Date, timeZone: string): string {
     .toLowerCase();
 }
 
+export function formatEventClock(instant: Date, timeZone: string): string {
+  return new Intl.DateTimeFormat("en-US", {
+    timeZone,
+    hour: "numeric",
+    minute: "2-digit",
+    hour12: true,
+  })
+    .format(instant)
+    .replace(/\u202f/g, " ");
+}
+
+export function zoneLongName(instant: Date, timeZone: string): string {
+  return (
+    new Intl.DateTimeFormat("en-US", {
+      timeZone,
+      timeZoneName: "long",
+    })
+      .formatToParts(instant)
+      .find((part) => part.type === "timeZoneName")?.value ?? timeZone
+  );
+}
+
 export function formatLongDate(instant: Date, timeZone: string): string {
   return new Intl.DateTimeFormat("en-US", {
     timeZone,
